@@ -1,0 +1,248 @@
+==================================================
+Lovable GitHub Starter (React + Vite + Tailwind)
+==================================================
+
+[폴더 구조]
+lovable-github-starter/
+├── package.json
+├── index.html
+├── vite.config.ts
+└── src/
+    ├── main.tsx
+    ├── index.css
+    └── App.tsx
+
+
+--------------------------------------------------
+1. package.json
+--------------------------------------------------
+{
+  "name": "lovable-github-starter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.10"
+  }
+}
+
+
+--------------------------------------------------
+2. index.html
+--------------------------------------------------
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Web App Starter</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+--------------------------------------------------
+3. vite.config.ts
+--------------------------------------------------
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+});
+
+
+--------------------------------------------------
+4. src/main.tsx
+--------------------------------------------------
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.tsx";
+import "./index.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+
+
+--------------------------------------------------
+5. src/index.css
+--------------------------------------------------
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+--------------------------------------------------
+6. src/App.tsx
+--------------------------------------------------
+import { useState } from "react";
+
+type Item = {
+  id: number;
+  title: string;
+  tag: string;
+  done: boolean;
+};
+
+const INITIAL_ITEMS: Item[] = [
+  { id: 1, title: "프리뷰 화면 레이아웃 반영", tag: "UI", done: false },
+  { id: 2, title: "핵심 인터랙션 및 상태 연결", tag: "기능", done: false },
+  { id: 3, title: "GitHub Actions 배포 확인", tag: "배포", done: false },
+];
+
+export default function App() {
+  const [items, setItems] = useState<Item[]>(INITIAL_ITEMS);
+  const [input, setInput] = useState("");
+  const [filter, setFilter] = useState<"all" | "active" | "done">("all");
+
+  const addItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    setItems((prev) => [
+      { id: Date.now(), title: trimmed, tag: "추가됨", done: false },
+      ...prev,
+    ]);
+    setInput("");
+  };
+
+  const toggleItem = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, done: !item.done } : item))
+    );
+  };
+
+  const filtered = items.filter((item) => {
+    if (filter === "active") return !item.done;
+    if (filter === "done") return item.done;
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />
+            <h1 className="text-lg font-semibold tracking-tight">
+              Lovable Preview Starter
+            </h1>
+          </div>
+          <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
+            React + Vite + Tailwind
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-4xl px-6 py-10">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+          <h2 className="text-2xl font-bold">프로젝트 작업 보드</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            원래 프리뷰의 화면 구성(히어로, 카드 리스트, 필터)을 기준으로 바로 수정할 수 있게 잡았습니다.
+          </p>
+
+          <form onSubmit={addItem} className="mt-6 flex gap-3">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="추가할 섹션이나 기능을 입력하세요..."
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm outline-none focus:border-indigo-400"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-400"
+            >
+              추가
+            </button>
+          </form>
+
+          <div className="mt-5 flex gap-2">
+            {(
+              [
+                ["all", "전체"],
+                ["active", "진행 중"],
+                ["done", "완료"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setFilter(key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                  filter === key
+                    ? "bg-slate-100 text-slate-950"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <ul className="mt-6 space-y-3">
+            {filtered.map((item) => (
+              <li
+                key={item.id}
+                onClick={() => toggleItem(item.id)}
+                className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 hover:border-slate-700"
+              >
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={item.done}
+                    onChange={() => {}}
+                    className="h-4 w-4 accent-indigo-500"
+                  />
+                  <span
+                    className={
+                      item.done ? "text-slate-500 line-through" : "text-slate-100"
+                    }
+                  >
+                    {item.title}
+                  </span>
+                </div>
+                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-xs text-slate-300">
+                  {item.tag}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+
+--------------------------------------------------
+7. 로컬 실행 및 GitHub 푸시 명령어
+--------------------------------------------------
+npm install
+npm run dev
+git init
+git add .
+git commit -m "init: lovable preview starter"
+git branch -M main
+git remote add origin <내_깃허브_저장소_URL>
+git push -u origin main
